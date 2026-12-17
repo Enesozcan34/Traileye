@@ -152,4 +152,5 @@ node test/hesap.test.mjs
 - The camera field-of-view values used for the size estimate (55° × 43°) are estimates; `site/README.md`
   explains how to calibrate them.
 
-Detailed setup and troubleshooting notes are in Turkish: `firmware/README.md`, `site/README.md` and `PROTOKOL.md`.
+Detailed firmware setup and troubleshooting: `firmware/README.md`. The website notes (`site/README.md`) and the
+API contract (`PROTOKOL.md`) are in Turkish.
