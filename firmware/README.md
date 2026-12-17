@@ -2,7 +2,7 @@
 
 `TrailEye/TrailEye.ino` + `TrailEye/config.h`. Siteyle konuşma kuralları: `../PROTOKOL.md`.
 
-Çalışma özeti: derin uyku → PIR uyandırır → 10 sn içinde PIR ≥ 200 ms HIGH **ve** LiDAR medyanı arka plandan ≥ 150 mm farklıysa 3 fotoğraf (gece flaşlı) → microSD'ye kaydet → Wi-Fi ile gönderilmemiş olayları yükle → uyku.
+Çalışma özeti: derin uyku → PIR uyandırır → 3 fotoğraf (gece flaşlı), LiDAR çekim boyunca ölçer → PIR ≥ 200 ms HIGH **ve** LiDAR medyanı arka plandan ≥ 150 mm farklıysa olay `pir+lidar`, değilse `pir-only` → microSD'ye kaydet → Wi-Fi ile gönderilmemiş olayları yükle → PIR düşünce uyku.
 
 ## 1. Arduino IDE kurulumu
 
@@ -47,14 +47,14 @@ Kartın flaş çipi XMC'nin eski serisi (esptool `flash-id`: üretici 0x20, ciha
 - **VL53L0X ölçülmüş tuhaflığı:** I²C hattı ≥ ~10 ms sessiz kalınca VL53L0X'e giden *ilk* işlem düşer (Wire status 4), hemen sonrakiler çalışır. Firmware bu yüzden duraklamadan sonraki her LiDAR okumasından önce bir boş okuma yapar ve sensör başlatmalarını 3 kez dener. **"Core Debug Level" None kalmalı:** hata kaydı açıkken her hata satırı ~10 ms'lik yeni bir sessizlik yaratır ve LiDAR hiç cevap vermez hale gelir. LiDAR okumaları arasına `Serial.print` koyma.
 - `VL53L0X try N failed (...)` satırındaki model id / status / süre neyin bozulduğunu söyler.
 - Kamera 180° döndürüldü: `CAM_VFLIP 0`, `CAM_HMIRROR 1` (ikisini birlikte değiştirmek 180° döndürür).
-- Sıra: uyanınca ışık hızlı ölçülür (~24 ms), gece ise flaş kameradan önce yanar, ilk fotoğraf ~0,6 s'de çekilir; LiDAR fotoğraflar arasında ölçülür. Fotoğraf anında doğrulanmazsa 10 sn beklenir, doğrulanırsa yeni seri çekilir, doğrulanmazsa fotoğraflar atılır. Seri ekranda her olayda `timing ms from app start: ...` satırı vardır.
+- Sıra: uyanınca ışık hızlı ölçülür (~24 ms), gece ise flaş kameradan önce yanar, ilk fotoğraf ~0,6 s'de çekilir; LiDAR fotoğraflar arasında ölçülür. Her PIR uyanması saklanır ve gönderilir: LiDAR çekim sırasında doğrularsa `pir+lidar`, doğrulamazsa `pir-only` (site ikisini ayırır, boş çekim oranı ölçülebilir kalır). Seri ekranda her olayda `timing ms from app start: ...` satırı vardır.
 - LiDAR'ın ışını dar (~25°): doğrulama için nesne PIR'ın önünden değil, **LiDAR'ın önünden** ve arka plandan ≥ 15 cm farklı mesafeden geçmeli. Arka plan her ilk açılışta (RST) öğrenilir: RST'ye basarken LiDAR'ın önü boş olsun.
 
 ## 4. Seri ekranla adım adım test (115200 baud)
 
 1. **İlk açılış (cold boot):** Yükle, LiDAR'ın önü **boş** olsun. Görmen gereken: `cold boot`, `lux ... -> day/night`, `background ... mm`. 2 m içinde bir şey yoksa arka plan `8190` olur, bu normal. Sonra `deep sleep`.
 2. **Olay:** PIR'ın önünde el salla, eli LiDAR'ın önünde tut. Beklenen: `PIR wake` → `event pir+lidar: 3 photos, distance ... mm` → `saved /events/000001` → `Wi-Fi up` → `POST /api/events -> 200` → 3 kez `.../photos/n -> 200` → `uploaded 1 of 1`. Site sayfasında olay görünmeli.
-3. **Onaysız uyanma:** PIR tetiklensin ama LiDAR'ın önüne bir şey koyma → `not confirmed, background now ... mm`, fotoğraf yok.
+3. **Onaysız uyanma:** PIR tetiklensin ama LiDAR'ın önüne bir şey koyma → `not confirmed yet`, sonra `event pir-only: 3 photos ...`; olay sitede `pir-only` olarak görünür.
 4. **Gece:** BH1750'nin üstünü kapat (< 10 lx) → flaş yanar, `night`. Aydınlatınca (> 30 lx) tekrar `day`.
 5. **Ağ yokken:** Hotspot'u kapat, olay üret → `Wi-Fi failed ...` ama `saved` görünür. Hotspot'u aç, bir olay daha üret → eski olay da gönderilir (en eski önce, uyanma başına en fazla 10).
 6. **T1 ölçümü:** Osiloskop CH1 = PIR çıkışı (GPIO1), CH2 = GPIO2. PIR yükselen kenarı → GPIO2 yükselen kenarı arası T1 (hedef ≤ 700 ms, gündüz). GPIO2 fotoğraf alınırken HIGH olur; gerçek pozlama bu kenardan en fazla ~1 kare uzaktadır.
@@ -67,6 +67,6 @@ Komut satırından (arduino-cli kurulu: `C:\Users\ENES\tools\arduino-cli`):
 ## LiDAR arka planı
 
 - Arka plan (boş sahne mesafesi) yalnız **ilk açılışta / RESET'te** öğrenilir (5 ölçümün medyanı) ve derin uyku boyunca RTC belleğinde kalır. Bu yüzden açarken ya da RST'ye basarken LiDAR'ın önü boş olmalı. Kamerayı başka yere taşıdıysan RST'ye bas.
-- Onaylanmayan her uyanmada (PIR tetiklendi, LiDAR fark görmedi) arka plan son ölçümle güncellenir; sahne yavaşça değişirse (ot, dal) kendini düzeltir.
+- Uyanmalarda arka plan güncellenmez; sahne kalıcı olarak değiştiyse (ot, dal, kutu) RST'ye bas.
 - 2 m'den uzak ya da ölçülemeyen okuma 8190 sayılır. LiDAR yoksa veya sürekli hata verirse sistem PIR-only çalışır (`trigger: "pir-only"`); açılışta LiDAR yoksa bir sonraki RESET'e kadar PIR-only kalır.
-- LiDAR'ın görüş açısı dar (~25°): kameranın baktığı yerin ortasına hizala, yoksa hayvan PIR'ı tetikler ama LiDAR görmez ve fotoğraf çekilmez.
+- LiDAR'ın görüş açısı dar (~25°): kameranın baktığı yerin ortasına hizala, yoksa hayvan PIR'ı tetikler ama LiDAR görmez ve olay `pir-only` kaydedilir.
