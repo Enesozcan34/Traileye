@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrailEye · Camera trap</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <h1>TrailEye</h1>
+  <span id="conn" class="conn off">Connecting…</span>
+</header>
+<main>
+  <div class="filter">
+    <label>From <input type="date" id="from"></label>
+    <label>To <input type="date" id="to"></label>
+    <button type="button" id="alldays" class="link">All</button>
+  </div>
+  <div class="head">
+    <h2>Events <span id="count" class="muted"></span></h2>
+    <button type="button" id="edit" class="link">Clean up</button>
+  </div>
+  <p id="empty" class="empty" hidden>No events yet. They appear here when the camera trap detects motion.</p>
+  <ul id="list" class="list"></ul>
+  <div id="selbar" class="selbar" hidden>
+    <button type="button" id="selall" class="link">Select all</button>
+    <span id="selcount" aria-live="polite">0 selected</span>
+    <button type="button" id="del" class="link danger" disabled>Delete</button>
+    <button type="button" id="cancel" class="link">Cancel</button>
+  </div>
+</main>
+<dialog id="card" class="card" aria-label="Event details"></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

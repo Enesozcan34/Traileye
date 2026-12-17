@@ -1,0 +1,14 @@
+Örnek fotoğraflar (demo_gonder.py ile denemek için). Kaynak: Wikimedia Commons, 1280 piksel genişliğe küçültülmüş kopyalar.
+Hepsi CC0 (kamu malı adanmışlığı): atıf gerekmez, yine de kaynak aşağıda.
+
+kirpi.jpg: Erinaceus roumanicus (Northern white-breasted hedgehog),Skala Kalloni, Lesbos, Greece.jpg
+  Fotoğrafçı: Bj.schoenmakers | Lisans: CC0
+  https://commons.wikimedia.org/wiki/File:Erinaceus_roumanicus_(Northern_white-breasted_hedgehog),Skala_Kalloni,_Lesbos,_Greece.jpg
+
+tilki.jpg: Vulpes vulpes ssp fulvus 26568101.jpg
+  Fotoğrafçı: Joanne Redwood | Lisans: CC0
+  https://commons.wikimedia.org/wiki/File:Vulpes_vulpes_ssp_fulvus_26568101.jpg
+
+kedi.jpg: Young tabby cat keeping watch.jpg
+  Fotoğrafçı: W.carter | Lisans: CC0
+  https://commons.wikimedia.org/wiki/File:Young_tabby_cat_keeping_watch.jpg

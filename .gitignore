@@ -1,0 +1,9 @@
+# Fotoğraflar ve olaylar (çalışırken oluşur, sunucu klasörü kendisi açar)
+site/data/
+__pycache__/
+
+# Hotspot şifresi içerir: config.example.h dosyasını config.h olarak kopyala
+firmware/TrailEye/config.h
+
+# bootloader_yama.py ara çıktısı (gereken TrailEye/bootloader.bin)
+firmware/build_bootloader/
